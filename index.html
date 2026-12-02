@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0048: Magnetic Climber</title>
+  <link rel="icon" type="image/svg+xml" href="assets/sprites/emblem.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell" class="game-shell">
+    <canvas id="game-canvas" width="1280" height="720" aria-label="Magnetic Climber Game Canvas"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-top">
+        <div class="hud-cluster hud-left">
+          <div class="hud-card">
+            <span class="hud-label">SECTOR</span>
+            <span id="hud-level" class="hud-value">LVL 1 · MAGNETIC INTRO</span>
+          </div>
+          <div class="hud-card">
+            <span class="hud-label">OBJECTIVE</span>
+            <span id="hud-objective" class="hud-value hud-objective">Reach the Exit Portal</span>
+          </div>
+        </div>
+
+        <div class="hud-cluster hud-center">
+          <div class="hud-card hud-timer-card">
+            <span class="hud-label">TIME</span>
+            <span id="hud-timer" class="hud-value mono">00:00.0</span>
+          </div>
+          <div class="hud-card hud-score-card">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value mono">0</span>
+          </div>
+        </div>
+
+        <div class="hud-cluster hud-right">
+          <div id="hud-mag-card" class="hud-card hud-mag-card">
+            <span class="hud-label">MAGNETIC CORE</span>
+            <div class="mag-status-row">
+              <span id="hud-mag-dot" class="mag-dot"></span>
+              <span id="hud-mag-status" class="hud-value">STANDBY</span>
+            </div>
+          </div>
+          <div class="hud-card hud-target-card">
+            <span class="hud-label">TARGET LOCK</span>
+            <span id="hud-mag-target" class="hud-value">NONE IN RANGE</span>
+          </div>
+          <button id="btn-hud-pause" class="hud-btn" title="Pause (ESC)" aria-label="Pause Game">
+            <span>II</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-bottom-hint">
+        <span><kbd>A</kbd>/<kbd>D</kbd> Move &amp; Steer</span>
+        <span><kbd>SPACE</kbd> Jump</span>
+        <span><kbd>E</kbd> Magnetic Attract</span>
+        <span><kbd>R</kbd> Restart</span>
+        <span><kbd>ESC</kbd> Pause</span>
+      </div>
+    </div>
+
+    <!-- Main Menu Overlay -->
+    <section id="screen-menu" class="overlay-screen active" role="dialog" aria-label="Main Menu">
+      <div class="panel menu-panel">
+        <div class="brand-badge">G0048 · PRECISION MAGNETIC PLATFORMER</div>
+        <h1 class="game-title">MAGNETIC <span>CLIMBER</span></h1>
+        <p class="game-subtitle">Harness electromagnetic attraction to scale industrial abysses, thread dynamic hazards, and reach the extraction portal.</p>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary">PLAY</button>
+          <button id="btn-level-select" class="btn">LEVEL SELECTION</button>
+          <button id="btn-how-to-play" class="btn">HOW TO PLAY</button>
+          <button id="btn-settings" class="btn">SETTINGS</button>
+          <button id="btn-credits" class="btn">CREDITS</button>
+        </div>
+
+        <div id="menu-stats" class="menu-stats">
+          <div class="stat-chip">
+            <span class="stat-label">L1 BEST</span>
+            <span id="menu-l1-best" class="stat-val mono">—</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">L2 STATUS</span>
+            <span id="menu-l2-status" class="stat-val mono">LOCKED</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Selection Overlay -->
+    <section id="screen-levels" class="overlay-screen" role="dialog" aria-label="Level Selection">
+      <div class="panel wide-panel">
+        <div class="panel-header">
+          <h2>LEVEL SELECTION</h2>
+          <span class="panel-tag">SELECT SECTOR</span>
+        </div>
+
+        <div class="level-grid">
+          <article id="card-level-1" class="level-card">
+            <div class="level-card-top">
+              <span class="level-num">LEVEL 01</span>
+              <span id="l1-badge" class="status-pill available">AVAILABLE</span>
+            </div>
+            <h3>Magnetic Introduction</h3>
+            <p>Learn to identify magnetic anchors, trigger controlled attraction, and steer past static barriers across deep plasma trenches.</p>
+            <div class="level-meta">
+              <div><span>Best Score:</span> <strong id="l1-best-score" class="mono">0</strong></div>
+              <div><span>Best Time:</span> <strong id="l1-best-time" class="mono">--:--.-</strong></div>
+            </div>
+            <button id="btn-start-l1" class="btn btn-primary">LAUNCH LEVEL 1</button>
+          </article>
+
+          <article id="card-level-2" class="level-card locked">
+            <div class="level-card-top">
+              <span class="level-num">LEVEL 02</span>
+              <span id="l2-badge" class="status-pill locked">LOCKED</span>
+            </div>
+            <h3>Magnetic Precision</h3>
+            <p>Master dual simultaneous magnetic targets, timed barriers, rotating blades, and moving platforms under intense precision pressure.</p>
+            <div class="level-meta">
+              <div><span>Best Score:</span> <strong id="l2-best-score" class="mono">0</strong></div>
+              <div><span>Best Time:</span> <strong id="l2-best-time" class="mono">--:--.-</strong></div>
+            </div>
+            <button id="btn-start-l2" class="btn btn-primary" disabled>LOCKED (CLEAR L1)</button>
+          </article>
+        </div>
+
+        <div class="panel-footer">
+          <button id="btn-levels-back" class="btn">BACK TO MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- How To Play Overlay -->
+    <section id="screen-instructions" class="overlay-screen" role="dialog" aria-label="How To Play">
+      <div class="panel wide-panel">
+        <div class="panel-header">
+          <h2>HOW TO PLAY</h2>
+          <span class="panel-tag">FIELD MANUAL</span>
+        </div>
+
+        <div class="instructions-grid">
+          <div class="info-block">
+            <h3>Controls</h3>
+            <ul class="control-list">
+              <li><kbd>A</kbd> / <kbd>←</kbd> <span>Move Left / Steer Left in Attraction</span></li>
+              <li><kbd>D</kbd> / <kbd>→</kbd> <span>Move Right / Steer Right in Attraction</span></li>
+              <li><kbd>SPACE</kbd> <span>Jump / Magnetic Release Jump</span></li>
+              <li><kbd>E</kbd> <span>Activate Magnetic Attraction (Hold)</span></li>
+              <li><kbd>R</kbd> <span>Restart Current Level</span></li>
+              <li><kbd>ESC</kbd> <span>Pause / Resume Game</span></li>
+            </ul>
+          </div>
+
+          <div class="info-block">
+            <h3>Magnetic Mechanics</h3>
+            <ul class="mechanics-list">
+              <li><strong>Spot Anchors:</strong> Glowing cyan-blue coils project a dashed electromagnetic field ring.</li>
+              <li><strong>Engage Pull:</strong> Enter range and hold <kbd>E</kbd> to pull smoothly toward the locked anchor.</li>
+              <li><strong>Steer &amp; Release:</strong> Use <kbd>A</kbd>/<kbd>D</kbd> mid-pull to curve around obstacles. Release <kbd>E</kbd> or press <kbd>SPACE</kbd> to slingshot off!</li>
+              <li><strong>Dual Targets (Lvl 2):</strong> Hold <kbd>A</kbd> or <kbd>D</kbd> before pressing <kbd>E</kbd> to choose between two overlapping anchors.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <button id="btn-instructions-back" class="btn btn-primary">GOT IT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings Overlay -->
+    <section id="screen-settings" class="overlay-screen" role="dialog" aria-label="Settings">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>SETTINGS</h2>
+          <span class="panel-tag">SYSTEM CONFIG</span>
+        </div>
+
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Music Volume</span>
+            <div class="slider-wrap">
+              <input id="setting-music-vol" type="range" min="0" max="100" value="60" />
+              <span id="setting-music-val" class="mono">60%</span>
+            </div>
+          </label>
+
+          <label class="setting-row">
+            <span>SFX Volume</span>
+            <div class="slider-wrap">
+              <input id="setting-sfx-vol" type="range" min="0" max="100" value="75" />
+              <span id="setting-sfx-val" class="mono">75%</span>
+            </div>
+          </label>
+
+          <label class="setting-row">
+            <span>Mute All Audio</span>
+            <input id="setting-mute" type="checkbox" class="toggle-input" />
+          </label>
+
+          <label class="setting-row">
+            <span>Magnetic Input Mode</span>
+            <select id="setting-mag-mode" class="select-input">
+              <option value="hold">Hold E (Precision)</option>
+              <option value="toggle">Toggle E</option>
+            </select>
+          </label>
+
+          <div class="setting-row">
+            <span>Display Mode</span>
+            <button id="btn-fullscreen" class="btn btn-small">TOGGLE FULLSCREEN</button>
+          </div>
+
+          <div class="setting-row">
+            <span>Save Data</span>
+            <button id="btn-reset-progress" class="btn btn-small btn-danger">RESET PROGRESS</button>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <button id="btn-settings-back" class="btn btn-primary">SAVE &amp; BACK</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Credits Overlay -->
+    <section id="screen-credits" class="overlay-screen" role="dialog" aria-label="Credits">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>CREDITS</h2>
+          <span class="panel-tag">G0048 STUDIO</span>
+        </div>
+
+        <div class="credits-body">
+          <p class="credits-lead"><strong>G0048: Magnetic Climber</strong></p>
+          <p>Designed &amp; Engineered as a precision 2D sci-fi magnetic platformer built with HTML5 Canvas, CSS3, Vanilla JavaScript, and procedural Web Audio synthesis.</p>
+          <div class="credits-grid">
+            <div><span>Systems &amp; Physics</span><strong>Magnetic Core Engine</strong></div>
+            <div><span>Visuals &amp; FX</span><strong>Procedural Canvas Pipeline</strong></div>
+            <div><span>Audio Engine</span><strong>Web Audio API Synth</strong></div>
+            <div><span>Platform</span><strong>Desktop Web Browser</strong></div>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <button id="btn-credits-back" class="btn btn-primary">BACK TO MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="screen-pause" class="overlay-screen" role="dialog" aria-label="Game Paused">
+      <div class="panel compact-panel">
+        <div class="panel-header">
+          <h2>PAUSED</h2>
+          <span class="panel-tag">SIMULATION HELD</span>
+        </div>
+        <div class="menu-actions">
+          <button id="btn-resume" class="btn btn-primary">RESUME</button>
+          <button id="btn-pause-restart" class="btn">RESTART LEVEL</button>
+          <button id="btn-pause-settings" class="btn">SETTINGS</button>
+          <button id="btn-pause-menu" class="btn btn-danger">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="screen-gameover" class="overlay-screen" role="dialog" aria-label="Game Over">
+      <div class="panel compact-panel danger-border">
+        <div class="panel-header">
+          <h2 class="danger-text">SIGNAL LOST</h2>
+          <span class="panel-tag">HAZARD IMPACT</span>
+        </div>
+        <p id="gameover-reason" class="status-message">Your magnetic suit suffered critical structural failure.</p>
+        <div class="result-stats">
+          <div class="result-row"><span>Score</span><strong id="go-score" class="mono">0</strong></div>
+          <div class="result-row"><span>Time Elapsed</span><strong id="go-time" class="mono">00:00.0</strong></div>
+        </div>
+        <div class="menu-actions">
+          <button id="btn-retry" class="btn btn-primary">RETRY LEVEL (R)</button>
+          <button id="btn-go-menu" class="btn">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Completed Overlay -->
+    <section id="screen-levelcomplete" class="overlay-screen" role="dialog" aria-label="Level Completed">
+      <div class="panel compact-panel success-border">
+        <div class="panel-header">
+          <h2 class="success-text">SECTOR CLEARED</h2>
+          <span id="lc-level-tag" class="panel-tag">LEVEL 01</span>
+        </div>
+        <p id="lc-message" class="status-message">Magnetic extraction sequence complete. Level 2 unlocked!</p>
+        <div class="result-stats">
+          <div class="result-row"><span>Completion Time</span><strong id="lc-time" class="mono">00:00.0</strong></div>
+          <div class="result-row"><span>Base &amp; Target Score</span><strong id="lc-base-score" class="mono">0</strong></div>
+          <div class="result-row"><span>Time &amp; Efficiency Bonus</span><strong id="lc-bonus-score" class="mono">+0</strong></div>
+          <div class="result-row total"><span>Final Score</span><strong id="lc-final-score" class="mono">0</strong></div>
+        </div>
+        <div class="menu-actions">
+          <button id="btn-next-level" class="btn btn-primary">NEXT LEVEL</button>
+          <button id="btn-lc-replay" class="btn">REPLAY LEVEL</button>
+          <button id="btn-lc-menu" class="btn">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Victory Overlay -->
+    <section id="screen-victory" class="overlay-screen" role="dialog" aria-label="Final Victory">
+      <div class="panel victory-panel">
+        <div class="brand-badge">MISSION ACCOMPLISHED · G0048</div>
+        <h2 class="victory-title">FACILITY CONQUERED</h2>
+        <p class="status-message">You mastered electromagnetic attraction, cleared both sectors, and escaped the Magnetic Spire!</p>
+        <div class="result-stats">
+          <div class="result-row"><span>Level 2 Time</span><strong id="vic-time" class="mono">00:00.0</strong></div>
+          <div class="result-row"><span>Level 2 Score</span><strong id="vic-score" class="mono">0</strong></div>
+          <div class="result-row total"><span>Total Career Score</span><strong id="vic-total-score" class="mono">0</strong></div>
+        </div>
+        <div class="menu-actions">
+          <button id="btn-vic-replay" class="btn btn-primary">PLAY AGAIN</button>
+          <button id="btn-vic-levels" class="btn">LEVEL SELECT</button>
+          <button id="btn-vic-menu" class="btn">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Ordered Classic Scripts (works over both file:// and http://) -->
+  <script src="js/storage.js"></script>
+  <script src="js/audioManager.js"></script>
+  <script src="js/inputManager.js"></script>
+  <script src="js/collision.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/hazards.js"></script>
+  <script src="js/magneticSystem.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/scoreSystem.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

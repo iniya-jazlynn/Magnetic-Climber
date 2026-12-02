@@ -1,0 +1,14 @@
+{
+  "gameId": "G0048",
+  "title": "Magnetic Climber",
+  "assetPipeline": "procedural-canvas-and-webaudio",
+  "sprites": [
+    "assets/sprites/emblem.svg"
+  ],
+  "modules": {
+    "backgrounds": "Procedural multi-layer parallax sci-fi facility renderer in js/game.js",
+    "animations": "Articulated procedural climber rig & state machine in js/player.js",
+    "effects": "Pooled electromagnetic & plasma particle system in js/particles.js",
+    "audio": "Web Audio API procedural synthesizer & adaptive BGM in js/audioManager.js"
+  }
+}
