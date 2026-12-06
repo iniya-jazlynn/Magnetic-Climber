@@ -27,10 +27,31 @@
       return Math.hypot(dx, dy);
     },
 
+    overlapsAny(rect, solids) {
+      for (let i = 0; i < solids.length; i++) {
+        if (Collision.rectsOverlap(rect, solids[i])) return true;
+      }
+      return false;
+    },
+
     resolveHorizontal(entity, solids) {
       for (let i = 0; i < solids.length; i++) {
         const s = solids[i];
         if (!Collision.rectsOverlap(entity, s)) continue;
+
+        // Ledge corner step-up forgiveness (<= 7px) so jumping/attracting barely short doesn't snag
+        const footOverlap = (entity.y + entity.h) - s.y;
+        if (entity.vy >= -80 && footOverlap > 0 && footOverlap <= 7) {
+          const testRect = { x: entity.x, y: s.y - entity.h, w: entity.w, h: entity.h };
+          if (!Collision.overlapsAny(testRect, solids)) {
+            entity.y = testRect.y;
+            entity.vy = Math.min(entity.vy, 0);
+            entity.onGround = true;
+            entity.standingPlatform = s;
+            continue;
+          }
+        }
+
         if (entity.vx > 0) {
           entity.x = s.x - entity.w;
           entity.vx = 0;
@@ -67,6 +88,22 @@
           entity.standingPlatform = s;
           landed = true;
         } else if (entity.vy < 0) {
+          // Ceiling corner correction (<= 7px) for smooth jumps and magnetic pulls
+          const leftClip = (entity.x + entity.w) - s.x;
+          const rightClip = (s.x + s.w) - entity.x;
+          if (leftClip > 0 && leftClip <= 7) {
+            const testRect = { x: s.x - entity.w, y: entity.y, w: entity.w, h: entity.h };
+            if (!Collision.overlapsAny(testRect, solids)) {
+              entity.x = testRect.x;
+              continue;
+            }
+          } else if (rightClip > 0 && rightClip <= 7) {
+            const testRect = { x: s.x + s.w, y: entity.y, w: entity.w, h: entity.h };
+            if (!Collision.overlapsAny(testRect, solids)) {
+              entity.x = testRect.x;
+              continue;
+            }
+          }
           entity.y = s.y + s.h;
           entity.vy = 0;
           entity.hitCeiling = true;
