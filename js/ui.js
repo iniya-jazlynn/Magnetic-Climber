@@ -201,15 +201,25 @@
 
     showState(state) {
       Object.values(this.screens).forEach((el) => {
-        if (el) el.classList.remove("active");
+        if (!el) return;
+        el.classList.remove("active");
+        el.setAttribute("aria-hidden", "true");
       });
 
       const showHud = state === "PLAYING" || state === "PAUSED";
       this.hud.classList.toggle("hidden", !showHud);
       this.hud.setAttribute("aria-hidden", showHud ? "false" : "true");
 
-      if (this.screens[state]) {
-        this.screens[state].classList.add("active");
+      const activeScreen = this.screens[state];
+      if (activeScreen) {
+        activeScreen.classList.add("active");
+        activeScreen.setAttribute("aria-hidden", "false");
+        if (typeof activeScreen.querySelector === "function") {
+          const primaryBtn = activeScreen.querySelector("button.btn-primary:not(:disabled), button:not(:disabled)");
+          if (primaryBtn && typeof primaryBtn.focus === "function") {
+            primaryBtn.focus();
+          }
+        }
       }
 
       if (state === "MAIN_MENU" || state === "LEVEL_SELECT" || state === "LEVEL_COMPLETED" || state === "GAME_COMPLETED") {

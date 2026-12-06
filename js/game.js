@@ -232,6 +232,12 @@
         } else if (this.state === "PAUSED") {
           this.resumeGame();
           return;
+        } else if (this.state === "SETTINGS") {
+          this.setState(this.ui.settingsReturnScreen || "MAIN_MENU");
+          return;
+        } else if (this.state === "LEVEL_SELECT" || this.state === "INSTRUCTIONS" || this.state === "CREDITS") {
+          this.setState("MAIN_MENU");
+          return;
         }
       }
 
