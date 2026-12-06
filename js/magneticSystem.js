@@ -315,6 +315,19 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
+        // Inward-pulling electromagnetic flux waves while actively attracting
+        if (isActive) {
+          for (let w = 0; w < 2; w++) {
+            const waveProg = (this.pulseClock * 1.45 + w * 0.5) % 1;
+            const waveR = Math.max(18, s.range * (1 - waveProg));
+            ctx.strokeStyle = `rgba(125, 243, 255, ${(0.35 * waveProg).toFixed(3)})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(s.ax, s.ay, waveR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
         // Secondary preview tether if candidate is in range (not yet active)
         if (!this.isAttracting && isInRange) {
           ctx.strokeStyle = isCandidate ? "rgba(0, 229, 255, 0.42)" : "rgba(255, 184, 48, 0.26)";
@@ -424,6 +437,14 @@
         ctx.arc(s.ax, s.ay, isActive ? 7 : 5.5, 0, Math.PI * 2);
         ctx.fill();
 
+        if (s.scored) {
+          ctx.strokeStyle = "rgba(34, 229, 139, 0.7)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(s.ax, s.ay, 11, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
         // Target lock brackets when candidate or active
         if (isCandidate || isActive || isInRange) {
           const pad = isActive ? 10 : 7;
@@ -453,7 +474,10 @@
         ctx.font = "700 10px Cascadia Mono, Consolas, monospace";
         ctx.textAlign = "center";
         ctx.fillStyle = isActive ? "#ffffff" : isCandidate ? "#7df3ff" : "rgba(180, 220, 255, 0.75)";
-        ctx.fillText(s.label, s.ax, s.y - 10);
+        const tagText = !isActive && !isCandidate && isInRange && this.inRangeTargets.length > 1
+          ? `${s.label} [Q]`
+          : s.label;
+        ctx.fillText(tagText, s.ax, s.y - 10);
 
         ctx.restore();
       }
