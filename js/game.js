@@ -124,7 +124,7 @@
       this.shakeTimer = 0;
 
       this.ui.setLevelInfo(lvl);
-      this.ui.updateHUD(0, 0, this.magnetic.getStatusInfo());
+      this.ui.updateHUD(0, 0, this.magnetic.getStatusInfo(), this._getProgressInfo());
 
       this.audio.setMusicTrack(lvl.musicTrack);
       this.input.clearAll();
@@ -145,7 +145,7 @@
 
       this.camX = Math.max(0, Math.min(this.levelData.worldWidth - VIEW_W, this.player.x - VIEW_W * 0.35));
       this.camY = Math.max(0, Math.min(this.levelData.worldHeight - VIEW_H, this.player.y - VIEW_H * 0.5));
-      this.ui.updateHUD(this.score.elapsedTime, this.score.score, this.magnetic.getStatusInfo());
+      this.ui.updateHUD(this.score.elapsedTime, this.score.score, this.magnetic.getStatusInfo(), this._getProgressInfo());
       this.input.clearAll();
       this.setState("PLAYING");
       this.particles.spawnRing(cp.x + cp.w / 2, cp.y + cp.h / 2, 10, 64, 0.35, "#00e5ff");
@@ -176,6 +176,20 @@
       } else if (document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       }
+    }
+
+    _getProgressInfo() {
+      if (!this.levelData) return { synced: 0, total: 0, progressPct: 0 };
+      const total = this.magnetic.surfaces.length;
+      let synced = 0;
+      for (let i = 0; i < total; i++) {
+        if (this.magnetic.surfaces[i].scored) synced++;
+      }
+      const startX = this.levelData.spawn.x;
+      const endX = this.levelData.exit.x;
+      const span = Math.max(1, endX - startX);
+      const progressPct = ((this.player.x - startX) / span) * 100;
+      return { synced, total, progressPct };
     }
 
     addPopup(x, y, text, color = "#7df3ff") {
@@ -379,7 +393,7 @@
       this.camY += (clampedY - this.camY) * camSmooth;
 
       // Sync HUD
-      this.ui.updateHUD(this.score.elapsedTime, this.score.score, this.magnetic.getStatusInfo());
+      this.ui.updateHUD(this.score.elapsedTime, this.score.score, this.magnetic.getStatusInfo(), this._getProgressInfo());
     }
 
     _finishLevelVictory() {

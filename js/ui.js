@@ -26,6 +26,8 @@
       this.hudObjective = document.getElementById("hud-objective");
       this.hudTimer = document.getElementById("hud-timer");
       this.hudScore = document.getElementById("hud-score");
+      this.hudAnchors = document.getElementById("hud-anchors");
+      this.hudProgressFill = document.getElementById("hud-progress-fill");
       this.hudMagCard = document.getElementById("hud-mag-card");
       this.hudMagStatus = document.getElementById("hud-mag-status");
       this.hudMagTarget = document.getElementById("hud-mag-target");
@@ -214,7 +216,7 @@
       this.hudObjective.textContent = level.objective;
     }
 
-    updateHUD(timeSec, score, magStatus) {
+    updateHUD(timeSec, score, magStatus, progressInfo) {
       const timeStr = window.MC.ScoreSystem.formatTime(timeSec);
       if (this._lastHud.time !== timeStr) {
         this.hudTimer.textContent = timeStr;
@@ -225,6 +227,19 @@
       if (this._lastHud.score !== scoreStr) {
         this.hudScore.textContent = scoreStr;
         this._lastHud.score = scoreStr;
+      }
+
+      if (progressInfo) {
+        const anchorStr = `${progressInfo.synced}/${progressInfo.total}`;
+        if (this._lastHud.anchors !== anchorStr && this.hudAnchors) {
+          this.hudAnchors.textContent = anchorStr;
+          this._lastHud.anchors = anchorStr;
+        }
+        const pct = Math.max(0, Math.min(100, Math.round(progressInfo.progressPct)));
+        if (this._lastHud.pct !== pct && this.hudProgressFill) {
+          this.hudProgressFill.style.width = `${pct}%`;
+          this._lastHud.pct = pct;
+        }
       }
 
       if (this._lastHud.magState !== magStatus.state) {
