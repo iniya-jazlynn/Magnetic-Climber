@@ -29,30 +29,43 @@
       this.data = this.load();
     }
 
+    _clampNum(val, min, max, fallback) {
+      const n = Number(val);
+      return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+    }
+
     load() {
       const base = defaultData();
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
         if (!raw) return base;
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.settings) {
-          base.settings = Object.assign(base.settings, parsed.settings);
+        if (parsed && typeof parsed.settings === "object" && parsed.settings) {
+          const ps = parsed.settings;
+          base.settings.musicVolume = this._clampNum(ps.musicVolume, 0, 1, base.settings.musicVolume);
+          base.settings.sfxVolume = this._clampNum(ps.sfxVolume, 0, 1, base.settings.sfxVolume);
+          base.settings.muted = Boolean(ps.muted);
+          base.settings.magneticMode = ps.magneticMode === "toggle" ? "toggle" : "hold";
+          base.settings.screenShake = ps.screenShake !== false;
         }
-        if (parsed && parsed.progress) {
-          base.progress.unlockedLevel = Math.max(1, Math.min(2, Number(parsed.progress.unlockedLevel) || 1));
-          if (parsed.progress.levels) {
+        if (parsed && typeof parsed.progress === "object" && parsed.progress) {
+          base.progress.unlockedLevel = Math.round(this._clampNum(parsed.progress.unlockedLevel, 1, 2, 1));
+          if (parsed.progress.levels && typeof parsed.progress.levels === "object") {
             for (const lvl of [1, 2]) {
-              if (parsed.progress.levels[lvl]) {
-                base.progress.levels[lvl] = Object.assign(
-                  base.progress.levels[lvl],
-                  parsed.progress.levels[lvl]
-                );
+              const src = parsed.progress.levels[lvl];
+              if (src && typeof src === "object") {
+                const dst = base.progress.levels[lvl];
+                dst.completed = Boolean(src.completed);
+                dst.bestScore = Math.max(0, Math.round(this._clampNum(src.bestScore, 0, 1e7, 0)));
+                const bt = Number(src.bestTime);
+                dst.bestTime = src.bestTime !== null && Number.isFinite(bt) && bt > 0 ? bt : null;
+                dst.bestStars = Math.round(this._clampNum(src.bestStars, 0, 3, 0));
               }
             }
           }
         }
       } catch (err) {
-        // Fallback silently to defaults if storage is restricted
+        // Fallback silently to defaults if storage is corrupted or restricted
       }
       return base;
     }

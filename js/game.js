@@ -104,8 +104,8 @@
 
     startLevel(levelId) {
       if (!this.storage.isLevelUnlocked(levelId)) return;
-      const lvl = window.MC.LEVELS[levelId];
-      if (!lvl) return;
+      const lvl = window.MC.LEVELS && window.MC.LEVELS[levelId];
+      if (!lvl || !lvl.spawn || !lvl.exit || !Array.isArray(lvl.platforms)) return;
 
       this.currentLevelId = levelId;
       this.levelData = lvl;
