@@ -1,0 +1,9 @@
+{
+  "name": "g0048-magnetic-climber",
+  "version": "1.0.0",
+  "description": "G0048: Magnetic Climber - 2D Sci-Fi Magnetic Platformer",
+  "private": true,
+  "scripts": {
+    "test": "node tests/run-tests.js"
+  }
+}
