@@ -58,12 +58,22 @@
       }
     }
 
-    emitLandDust(x, y) {
-      for (let i = 0; i < 10; i++) {
+    emitLandDust(x, y, impactSpeed = 300) {
+      const intensity = Math.max(0.4, Math.min(1.4, impactSpeed / 520));
+      const count = Math.round(8 * intensity);
+      for (let i = 0; i < count; i++) {
         const dir = i % 2 === 0 ? -1 : 1;
-        const vx = dir * (40 + Math.random() * 110);
-        const vy = -Math.random() * 45 - 10;
-        this.spawn(x, y, vx, vy, 0.25 + Math.random() * 0.15, 2.2 + Math.random() * 2, "#9ec5e6", false);
+        const vx = dir * (40 + Math.random() * 115 * intensity);
+        const vy = -Math.random() * (42 * intensity) - 10;
+        this.spawn(x, y, vx, vy, 0.22 + Math.random() * 0.16, 2.0 + Math.random() * 2.2, "#9ec5e6", false);
+      }
+    }
+
+    emitStepDust(x, y, facing) {
+      for (let i = 0; i < 2; i++) {
+        const vx = -facing * (25 + Math.random() * 45);
+        const vy = -Math.random() * 24 - 6;
+        this.spawn(x - facing * 4, y, vx, vy, 0.18 + Math.random() * 0.1, 1.8 + Math.random() * 1.4, "#85b6de", false);
       }
     }
 

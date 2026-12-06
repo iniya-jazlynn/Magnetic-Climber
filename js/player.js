@@ -35,6 +35,7 @@
       this.animState = "idle";
       this.animTime = 0;
       this.landAnimTimer = 0;
+      this.strideDustTimer = 0;
       this.scaleX = 1;
       this.scaleY = 1;
       this.bodyTilt = 0;
@@ -184,11 +185,13 @@
       ctx.fill();
       ctx.restore();
 
+      const bootCharge = isAttract || (!this.onGround && this.coyoteTimer > 0);
+
       // Back Arm
       this._drawLimb(ctx, -2, -26, 11, armSwing * 0.8 + 0.15, "#334d77", "#00e5ff");
 
       // Back Leg & Magnetic Boot
-      this._drawLeg(ctx, -3, -14, -legSwing, "#24395c", isAttract);
+      this._drawLeg(ctx, -3, -14, -legSwing, "#24395c", bootCharge);
 
       // Torso (Exo-suit)
       ctx.fillStyle = "#1b2e52";
@@ -210,7 +213,7 @@
       ctx.restore();
 
       // Front Leg & Magnetic Boot
-      this._drawLeg(ctx, 3, -14, legSwing, "#3b598a", isAttract);
+      this._drawLeg(ctx, 3, -14, legSwing, "#3b598a", bootCharge);
 
       // Helmet & Glowing Visor
       ctx.fillStyle = "#d9ebff";

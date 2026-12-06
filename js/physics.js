@@ -129,12 +129,21 @@
       if (landed && !wasOnGround && player.lastImpactVy > 110) {
         player.triggerLandSquash();
         if (audio) audio.playLand(player.lastImpactVy);
-        if (particles) particles.emitLandDust(player.x + player.w / 2, player.y + player.h);
+        if (particles) particles.emitLandDust(player.x + player.w / 2, player.y + player.h, player.lastImpactVy);
       }
 
-      // Footsteps audio while running on ground
-      if (player.onGround && Math.abs(player.vx) > 90 && audio) {
-        audio.playStep(dt);
+      // Footsteps audio & stride dust while running on ground
+      if (player.onGround && Math.abs(player.vx) > 90) {
+        if (audio) audio.playStep(dt);
+        if (particles) {
+          player.strideDustTimer -= dt;
+          if (player.strideDustTimer <= 0) {
+            player.strideDustTimer = 0.22;
+            particles.emitStepDust(player.x + player.w / 2, player.y + player.h, player.facing);
+          }
+        }
+      } else {
+        player.strideDustTimer = 0;
       }
     }
   }
