@@ -8,6 +8,7 @@
       this.surfaces = [];
       this.inRangeTargets = [];
       this.candidateTarget = null;
+      this.manualTarget = null;
       this.activeTarget = null;
       this.isAttracting = false;
       this.isLatched = false;
@@ -41,6 +42,7 @@
     resetActiveState() {
       this.inRangeTargets = [];
       this.candidateTarget = null;
+      this.manualTarget = null;
       this.activeTarget = null;
       this.isAttracting = false;
       this.isLatched = false;
@@ -71,13 +73,29 @@
         }
       }
 
-      // 2. Choose best candidate target (supports dual simultaneous magnetic targets)
+      // 2. Choose best candidate target (supports dual simultaneous magnetic targets & Q cycling)
+      if (this.manualTarget && !this.inRangeTargets.some((t) => t.surface === this.manualTarget)) {
+        this.manualTarget = null;
+      }
+
+      if (input.wasCycleTargetPressed && input.wasCycleTargetPressed() && this.inRangeTargets.length > 1) {
+        const sorted = this.inRangeTargets.slice().sort((a, b) => a.surface.ax - b.surface.ax);
+        const current = this.activeTarget || this.candidateTarget || sorted[0].surface;
+        const idx = sorted.findIndex((t) => t.surface === current);
+        const next = sorted[(idx + 1) % sorted.length].surface;
+        this.manualTarget = next;
+        if (this.isAttracting) {
+          this.activeTarget = next;
+          this.isLatched = false;
+        }
+      }
+
       let dirIntent = 0;
       if (input.isLeft()) dirIntent -= 1;
       if (input.isRight()) dirIntent += 1;
 
-      this.candidateTarget = null;
-      if (this.inRangeTargets.length > 0) {
+      this.candidateTarget = this.manualTarget || null;
+      if (!this.candidateTarget && this.inRangeTargets.length > 0) {
         let bestScore = Infinity;
         for (const item of this.inRangeTargets) {
           const s = item.surface;

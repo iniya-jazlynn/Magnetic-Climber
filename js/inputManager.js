@@ -98,6 +98,10 @@
     wasRestartPressed() {
       return this.justPressed.has("KeyR");
     }
+
+    wasCycleTargetPressed() {
+      return this.justPressed.has("KeyQ");
+    }
   }
 
   window.MC.InputManager = InputManager;
