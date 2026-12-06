@@ -50,6 +50,7 @@
 
       this._lastTimestamp = 0;
       this._rafId = null;
+      this.dpr = 1;
       this._loop = this._loop.bind(this);
     }
 
@@ -84,6 +85,7 @@
       window.addEventListener("pointerdown", unlockOnce);
       window.addEventListener("keydown", unlockOnce);
 
+      this.resizeCanvas();
       this.setState("MAIN_MENU");
       this._lastTimestamp = performance.now();
       this._rafId = window.requestAnimationFrame(this._loop);
@@ -167,6 +169,7 @@
 
     returnToMenu() {
       this.levelData = null;
+      this.resizeCanvas();
       this.setState("MAIN_MENU");
     }
 
@@ -236,7 +239,8 @@
           this.setState(this.ui.settingsReturnScreen || "MAIN_MENU");
           return;
         } else if (this.state === "LEVEL_SELECT" || this.state === "INSTRUCTIONS" || this.state === "CREDITS") {
-          this.setState("MAIN_MENU");
+          this.resizeCanvas();
+      this.setState("MAIN_MENU");
           return;
         }
       }
@@ -430,9 +434,21 @@
       }
     }
 
+    resizeCanvas() {
+      const dpr = Math.max(1, Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1));
+      if (this.dpr !== dpr || this.canvas.width !== VIEW_W * dpr || this.canvas.height !== VIEW_H * dpr) {
+        this.dpr = dpr;
+        this.canvas.width = VIEW_W * dpr;
+        this.canvas.height = VIEW_H * dpr;
+      }
+    }
+
     // ==================== RENDERING ====================
     render() {
       const ctx = this.ctx;
+      if (typeof ctx.setTransform === "function") {
+        ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      }
       ctx.clearRect(0, 0, VIEW_W, VIEW_H);
 
       this._renderBackground(ctx);

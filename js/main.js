@@ -8,6 +8,10 @@
     const game = new window.MC.Game(canvas);
     game.init();
 
+    window.addEventListener("resize", () => {
+      game.resizeCanvas();
+    });
+
     // Auto-pause if player switches browser tabs during active gameplay
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && game.state === "PLAYING") {

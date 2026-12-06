@@ -751,3 +751,34 @@ input[type="range"]:focus-visible {
 .result-row.total strong {
   color: var(--cyan-bright);
 }
+
+/* ==================== RESPONSIVE POLISH ==================== */
+@media (max-width: 960px) {
+  .hud {
+    padding: 8px 10px;
+  }
+
+  .hud-top {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .hud-card {
+    padding: 4px 8px;
+  }
+
+  .hud-value {
+    font-size: 11px;
+  }
+
+  .hud-bottom-hint {
+    gap: 8px;
+    padding: 4px 10px;
+    font-size: 10px;
+  }
+
+  .level-grid,
+  .instructions-grid {
+    grid-template-columns: 1fr;
+  }
+}
