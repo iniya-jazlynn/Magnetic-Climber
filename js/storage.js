@@ -11,7 +11,8 @@
         musicVolume: 0.6,
         sfxVolume: 0.75,
         muted: false,
-        magneticMode: "hold"
+        magneticMode: "hold",
+        screenShake: true
       },
       progress: {
         unlockedLevel: 1,

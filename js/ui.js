@@ -72,6 +72,7 @@
       const musicSlider = document.getElementById("setting-music-vol");
       const sfxSlider = document.getElementById("setting-sfx-vol");
       const muteToggle = document.getElementById("setting-mute");
+      const shakeToggle = document.getElementById("setting-screen-shake");
       const magModeSelect = document.getElementById("setting-mag-mode");
 
       musicSlider.addEventListener("input", () => {
@@ -91,6 +92,10 @@
       muteToggle.addEventListener("change", () => {
         this.storage.updateSettings({ muted: muteToggle.checked });
         this.audio.applyVolumes();
+      });
+
+      shakeToggle.addEventListener("change", () => {
+        this.storage.updateSettings({ screenShake: shakeToggle.checked });
       });
 
       magModeSelect.addEventListener("change", () => {
@@ -144,6 +149,7 @@
       document.getElementById("setting-sfx-vol").value = sPct;
       document.getElementById("setting-sfx-val").textContent = `${sPct}%`;
       document.getElementById("setting-mute").checked = Boolean(s.muted);
+      document.getElementById("setting-screen-shake").checked = s.screenShake !== false;
       document.getElementById("setting-mag-mode").value = s.magneticMode || "hold";
     }
 

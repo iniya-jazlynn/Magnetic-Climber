@@ -439,7 +439,7 @@
       ctx.save();
       let shakeX = 0;
       let shakeY = 0;
-      if (this.shakeTimer > 0) {
+      if (this.shakeTimer > 0 && this.storage.getSettings().screenShake !== false) {
         const mag = this.shakeIntensity * (this.shakeTimer / 0.28);
         shakeX = (Math.random() - 0.5) * mag * 2;
         shakeY = (Math.random() - 0.5) * mag * 2;
