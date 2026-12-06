@@ -88,6 +88,9 @@
           this.activeTarget = next;
           this.isLatched = false;
         }
+        if (callbacks && callbacks.onTargetCycle) {
+          callbacks.onTargetCycle(next);
+        }
       }
 
       let dirIntent = 0;

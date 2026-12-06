@@ -124,6 +124,15 @@
       this.playTone(783.99, 1046.5, 0.16, "triangle", 0.18, this.sfxGain, 0.06);
     }
 
+    playTargetCycle() {
+      this.playTone(460, 690, 0.075, "sine", 0.15, this.sfxGain);
+    }
+
+    playCheckpoint() {
+      this.playTone(392.0, 523.25, 0.11, "sine", 0.18, this.sfxGain);
+      this.playTone(659.25, 880.0, 0.18, "triangle", 0.16, this.sfxGain, 0.07);
+    }
+
     playHazardHit() {
       this.playTone(180, 55, 0.22, "sawtooth", 0.28, this.sfxGain);
       this.playTone(120, 42, 0.28, "square", 0.18, this.sfxGain, 0.03);

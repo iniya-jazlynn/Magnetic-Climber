@@ -298,6 +298,10 @@
           this.audio.playMagTargetReached();
           this.particles.spawnRing(target.ax, target.ay, 10, 74, 0.35, "#22e58b");
           this.addPopup(target.ax, target.y - 16, "+250 SYNC", "#22e58b");
+        },
+        onTargetCycle: (target) => {
+          this.audio.playTargetCycle();
+          this.particles.spawnRing(target.ax, target.ay, 8, 42, 0.24, "#00e5ff");
         }
       });
 
@@ -351,7 +355,7 @@
         if (!this.activatedCheckpoints.has(cp.id) && window.MC.Collision.rectsOverlap(this.player, cp)) {
           this.activatedCheckpoints.add(cp.id);
           this.activeCheckpoint = cp;
-          this.audio.playMagTargetReached();
+          this.audio.playCheckpoint();
           this.particles.spawnRing(cp.x + cp.w / 2, cp.y + cp.h / 2, 8, 68, 0.4, "#22e58b");
           this.addPopup(cp.x + cp.w / 2, cp.y - 12, "CHECKPOINT", "#22e58b");
         }
