@@ -50,6 +50,8 @@
             // Hold open/closed cleanly with dwell time at endpoints
             const raw = Math.sin(phase);
             t = Math.max(0, Math.min(1, raw * 1.35 + 0.5));
+            h.warningActive = t === 0 && Math.cos(phase) > 0.25;
+            h.isOpen = t < 0.15;
           } else {
             t = 0.5 - 0.5 * Math.cos(phase);
           }
@@ -234,8 +236,22 @@
           ctx.stroke();
 
           // Inner pulsing core
-          ctx.fillStyle = `rgba(255, 85, 130, ${(0.55 + pulse * 0.4).toFixed(2)})`;
+          const warnColor = h.type === "timed_barrier" && h.warningActive && pulse > 0.45 ? "#ffb830" : null;
+          ctx.fillStyle = warnColor || `rgba(255, 85, 130, ${(0.55 + pulse * 0.4).toFixed(2)})`;
           ctx.fillRect(h.x + 5, h.y + 5, Math.max(2, h.w - 10), Math.max(2, h.h - 10));
+
+          if (h.type === "timed_barrier") {
+            // Emitter housing & status beacon at top of gate track
+            const ledColor = h.warningActive ? "#ffb830" : h.isOpen ? "#22e58b" : "#ff3d6e";
+            ctx.shadowColor = ledColor;
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = "#162642";
+            ctx.fillRect(h.startX - 4, h.startY - 8, h.w + 8, 8);
+            ctx.fillStyle = ledColor;
+            ctx.beginPath();
+            ctx.arc(h.startX + h.w / 2, h.startY - 4, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
         } else if (h.type === "rotating_hazard") {
           const arms = h.arms || 2;
           const radius = h.radius || 58;
