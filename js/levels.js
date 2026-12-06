@@ -15,6 +15,9 @@
       worldWidth: 2520,
       worldHeight: 740,
       spawn: { x: 110, y: 490 },
+      checkpoints: [
+        { id: "L1_CP1", x: 1175, y: 422, w: 32, h: 48, spawnX: 1178, spawnY: 424 }
+      ],
       exit: { x: 2300, y: 346, w: 54, h: 84 },
       signs: [
         { x: 160, y: 470, title: "MOVEMENT", text: "[A]/[D] Move · [SPACE] Jump" },
@@ -106,6 +109,10 @@
       worldWidth: 2960,
       worldHeight: 760,
       spawn: { x: 96, y: 500 },
+      checkpoints: [
+        { id: "L2_CP1", x: 1055, y: 422, w: 32, h: 48, spawnX: 1058, spawnY: 424 },
+        { id: "L2_CP2", x: 1715, y: 412, w: 32, h: 48, spawnX: 1718, spawnY: 414 }
+      ],
       exit: { x: 2800, y: 276, w: 54, h: 84 },
       signs: [
         { x: 150, y: 480, title: "DUAL TARGETS", text: "Hold [A/D] + [E] to Pick Anchor" },

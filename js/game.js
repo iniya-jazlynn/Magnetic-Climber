@@ -32,6 +32,8 @@
       this.shakeIntensity = 0;
       this.bgTime = 0;
       this.deathReason = "";
+      this.activeCheckpoint = null;
+      this.activatedCheckpoints = new Set();
 
       // Floating score popups in world space
       this.popups = [];
@@ -61,6 +63,7 @@
         onOpenScreen: (screenState) => this.setState(screenState),
         onPause: () => this.pauseGame(),
         onResume: () => this.resumeGame(),
+        onRetry: () => this.retryFromCheckpointOrRestart(),
         onRestart: () => this.startLevel(this.currentLevelId),
         onNextLevel: () => {
           if (this.currentLevelId === 1 && this.storage.isLevelUnlocked(2)) {
@@ -106,6 +109,8 @@
       this.currentLevelId = levelId;
       this.levelData = lvl;
       this.deathReason = "";
+      this.activeCheckpoint = null;
+      this.activatedCheckpoints = new Set();
       this.popups = [];
 
       this.player.reset(lvl.spawn.x, lvl.spawn.y);
@@ -124,6 +129,26 @@
       this.audio.setMusicTrack(lvl.musicTrack);
       this.input.clearAll();
       this.setState("PLAYING");
+    }
+
+    retryFromCheckpointOrRestart() {
+      if (!this.levelData || !this.activeCheckpoint) {
+        this.startLevel(this.currentLevelId);
+        return;
+      }
+      const cp = this.activeCheckpoint;
+      this.deathReason = "";
+      this.player.reset(cp.spawnX, cp.spawnY);
+      this.magnetic.resetActiveState();
+      this.particles.clear();
+      this.shakeTimer = 0;
+
+      this.camX = Math.max(0, Math.min(this.levelData.worldWidth - VIEW_W, this.player.x - VIEW_W * 0.35));
+      this.camY = Math.max(0, Math.min(this.levelData.worldHeight - VIEW_H, this.player.y - VIEW_H * 0.5));
+      this.ui.updateHUD(this.score.elapsedTime, this.score.score, this.magnetic.getStatusInfo());
+      this.input.clearAll();
+      this.setState("PLAYING");
+      this.particles.spawnRing(cp.x + cp.w / 2, cp.y + cp.h / 2, 10, 64, 0.35, "#00e5ff");
     }
 
     pauseGame() {
@@ -222,7 +247,7 @@
         this.particles.update(dt);
         this.player.updateAnimation(dt, this.magnetic);
         if (this.player.deathTimer <= 0) {
-          this.ui.showGameOver(this.deathReason, this.score.score, this.score.elapsedTime);
+          this.ui.showGameOver(this.deathReason, this.score.score, this.score.elapsedTime, Boolean(this.activeCheckpoint));
           this.setState("PLAYER_DEAD");
         }
         return;
@@ -299,6 +324,19 @@
         this.shakeTimer = 0.28;
         this.shakeIntensity = 9;
         return;
+      }
+
+      // Check checkpoint activation
+      const checkpoints = this.levelData.checkpoints || [];
+      for (let i = 0; i < checkpoints.length; i++) {
+        const cp = checkpoints[i];
+        if (!this.activatedCheckpoints.has(cp.id) && window.MC.Collision.rectsOverlap(this.player, cp)) {
+          this.activatedCheckpoints.add(cp.id);
+          this.activeCheckpoint = cp;
+          this.audio.playMagTargetReached();
+          this.particles.spawnRing(cp.x + cp.w / 2, cp.y + cp.h / 2, 8, 68, 0.4, "#22e58b");
+          this.addPopup(cp.x + cp.w / 2, cp.y - 12, "CHECKPOINT", "#22e58b");
+        }
       }
 
       // Check exit portal reached
@@ -382,6 +420,7 @@
       ctx.translate(-Math.round(this.camX) + shakeX, -Math.round(this.camY) + shakeY);
 
       this._renderSigns(ctx);
+      this._renderCheckpoints(ctx);
       this.magnetic.renderFields(ctx, this.player);
       this._renderPlatforms(ctx);
       this.hazards.renderMovingPlatforms(ctx);
@@ -529,6 +568,46 @@
             ctx.stroke();
           }
         }
+        ctx.restore();
+      }
+    }
+
+    _renderCheckpoints(ctx) {
+      const checkpoints = this.levelData.checkpoints || [];
+      for (let i = 0; i < checkpoints.length; i++) {
+        const cp = checkpoints[i];
+        const active = this.activatedCheckpoints.has(cp.id);
+        const cx = cp.x + cp.w / 2;
+        const baseY = cp.y + cp.h;
+        const bob = Math.sin(this.bgTime * 4 + i) * 3;
+
+        ctx.save();
+        // Base pad
+        ctx.fillStyle = "#16294a";
+        ctx.strokeStyle = active ? "#22e58b" : "#3b82f6";
+        ctx.lineWidth = 1.8;
+        ctx.fillRect(cp.x, baseY - 7, cp.w, 7);
+        ctx.strokeRect(cp.x, baseY - 7, cp.w, 7);
+
+        // Beacon pole
+        ctx.strokeStyle = active ? "#22e58b" : "rgba(100, 160, 255, 0.45)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, baseY - 7);
+        ctx.lineTo(cx, cp.y + 14);
+        ctx.stroke();
+
+        // Holographic diamond
+        ctx.shadowColor = active ? "#22e58b" : "#38bdf8";
+        ctx.shadowBlur = active ? 16 : 6;
+        ctx.fillStyle = active ? "#22e58b" : "rgba(56, 189, 248, 0.55)";
+        ctx.beginPath();
+        ctx.moveTo(cx, cp.y + bob);
+        ctx.lineTo(cx + 8, cp.y + 9 + bob);
+        ctx.lineTo(cx, cp.y + 18 + bob);
+        ctx.lineTo(cx - 8, cp.y + 9 + bob);
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
       }
     }

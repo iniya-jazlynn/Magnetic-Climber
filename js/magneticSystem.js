@@ -38,7 +38,7 @@
       this.resetState();
     }
 
-    resetState() {
+    resetActiveState() {
       this.inRangeTargets = [];
       this.candidateTarget = null;
       this.activeTarget = null;
@@ -46,6 +46,10 @@
       this.isLatched = false;
       this.toggleActive = false;
       this.attractTimer = 0;
+    }
+
+    resetState() {
+      this.resetActiveState();
       for (const s of this.surfaces) {
         s.scored = false;
       }

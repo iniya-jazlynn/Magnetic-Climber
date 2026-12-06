@@ -115,7 +115,8 @@
       click("btn-pause-menu", () => handlers.onReturnToMenu());
 
       // Game Over
-      click("btn-retry", () => handlers.onRestart());
+      click("btn-retry", () => (handlers.onRetry ? handlers.onRetry() : handlers.onRestart()));
+      click("btn-go-restart", () => handlers.onRestart());
       click("btn-go-menu", () => handlers.onReturnToMenu());
 
       // Level Complete
@@ -236,12 +237,20 @@
       }
     }
 
-    showGameOver(reason, score, timeSec) {
+    showGameOver(reason, score, timeSec, hasCheckpoint = false) {
       document.getElementById("gameover-reason").textContent = reason
         ? `Destroyed by ${reason}. Realign your magnetic trajectory and retry.`
         : "Your magnetic suit suffered critical structural failure.";
       document.getElementById("go-score").textContent = score;
       document.getElementById("go-time").textContent = window.MC.ScoreSystem.formatTime(timeSec);
+
+      const retryBtn = document.getElementById("btn-retry");
+      const fullRestartBtn = document.getElementById("btn-go-restart");
+      retryBtn.textContent = hasCheckpoint ? "RETRY CHECKPOINT" : "RETRY LEVEL (R)";
+      if (fullRestartBtn) {
+        fullRestartBtn.classList.toggle("hidden", !hasCheckpoint);
+      }
+
       this.showState("PLAYER_DEAD");
     }
 
