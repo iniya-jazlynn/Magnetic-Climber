@@ -500,6 +500,12 @@ kbd {
   color: var(--cyan-bright);
 }
 
+.stars-display {
+  color: var(--amber) !important;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 10px rgba(255, 184, 48, 0.35);
+}
+
 .instructions-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

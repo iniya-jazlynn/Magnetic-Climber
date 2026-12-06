@@ -147,6 +147,7 @@
 
     refreshMeta() {
       const formatTime = window.MC.ScoreSystem.formatTime;
+      const formatStars = window.MC.ScoreSystem.formatStars;
       const prog = this.storage.getProgress();
       const l1 = prog.levels[1];
       const l2 = prog.levels[2];
@@ -166,6 +167,7 @@
       l1Badge.className = `status-pill ${l1.completed ? "completed" : "available"}`;
       document.getElementById("l1-best-score").textContent = l1.bestScore;
       document.getElementById("l1-best-time").textContent = formatTime(l1.bestTime);
+      document.getElementById("l1-best-stars").textContent = formatStars(l1.bestStars);
 
       // Level 2 card
       const l2Card = document.getElementById("card-level-2");
@@ -186,6 +188,7 @@
       }
       document.getElementById("l2-best-score").textContent = l2.bestScore;
       document.getElementById("l2-best-time").textContent = formatTime(l2.bestTime);
+      document.getElementById("l2-best-stars").textContent = formatStars(l2.bestStars);
     }
 
     showState(state) {
@@ -260,6 +263,7 @@
         levelId === 1
           ? "Magnetic introduction complete. Sector 02 (Magnetic Precision) is now unlocked!"
           : "Sector 02 cleared!";
+      document.getElementById("lc-stars").textContent = window.MC.ScoreSystem.formatStars(summary.stars);
       document.getElementById("lc-time").textContent = window.MC.ScoreSystem.formatTime(summary.elapsedTime);
       document.getElementById("lc-base-score").textContent = summary.baseScore;
       document.getElementById("lc-bonus-score").textContent = `+${summary.bonusScore}`;
@@ -271,6 +275,7 @@
     }
 
     showFinalVictory(summary, totalCareerScore) {
+      document.getElementById("vic-stars").textContent = window.MC.ScoreSystem.formatStars(summary.stars);
       document.getElementById("vic-time").textContent = window.MC.ScoreSystem.formatTime(summary.elapsedTime);
       document.getElementById("vic-score").textContent = summary.finalScore;
       document.getElementById("vic-total-score").textContent = totalCareerScore;

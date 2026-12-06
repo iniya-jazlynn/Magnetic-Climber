@@ -16,8 +16,8 @@
       progress: {
         unlockedLevel: 1,
         levels: {
-          1: { completed: false, bestScore: 0, bestTime: null },
-          2: { completed: false, bestScore: 0, bestTime: null }
+          1: { completed: false, bestScore: 0, bestTime: null, bestStars: 0 },
+          2: { completed: false, bestScore: 0, bestTime: null, bestStars: 0 }
         }
       }
     };
@@ -81,7 +81,7 @@
       return levelId <= this.data.progress.unlockedLevel;
     }
 
-    recordLevelCompletion(levelId, score, timeSec) {
+    recordLevelCompletion(levelId, score, timeSec, stars = 1) {
       const lvl = this.data.progress.levels[levelId];
       if (!lvl) return;
       lvl.completed = true;
@@ -90,6 +90,9 @@
       }
       if (lvl.bestTime === null || timeSec < lvl.bestTime) {
         lvl.bestTime = timeSec;
+      }
+      if ((stars || 1) > (lvl.bestStars || 0)) {
+        lvl.bestStars = Math.max(1, Math.min(3, stars));
       }
       if (levelId === 1 && this.data.progress.unlockedLevel < 2) {
         this.data.progress.unlockedLevel = 2;

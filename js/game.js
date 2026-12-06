@@ -317,6 +317,7 @@
       const hazardHit = this.hazards.checkPlayerCollision(this.player);
       if (hazardHit || this.player.y > this.levelData.worldHeight + 40) {
         this.deathReason = hazardHit || "Abyss Fall";
+        this.score.recordDeath();
         this.player.die();
         this.audio.stopMagneticHum();
         this.audio.playDeath();
@@ -383,7 +384,7 @@
 
     _finishLevelVictory() {
       const summary = this.score.finalizeLevel(this.currentLevelId, this.levelData.magnets.length);
-      this.storage.recordLevelCompletion(this.currentLevelId, summary.finalScore, summary.elapsedTime);
+      this.storage.recordLevelCompletion(this.currentLevelId, summary.finalScore, summary.elapsedTime, summary.stars);
 
       if (this.currentLevelId === 2) {
         const prog = this.storage.getProgress();

@@ -14,6 +14,7 @@
       this.score = 0;
       this.targetsReached = 0;
       this.activations = 0;
+      this.deathsInRun = 0;
       this.bonusBreakdown = 0;
     }
 
@@ -23,6 +24,10 @@
 
     recordActivation() {
       this.activations += 1;
+    }
+
+    recordDeath() {
+      this.deathsInRun += 1;
     }
 
     awardTargetReached(points = 250) {
@@ -36,15 +41,30 @@
 
       const timeBonus = Math.max(0, Math.round((this.parTime * 2.2 - this.elapsedTime) * 25));
       const efficiencyBonus = this.activations <= totalMagnets + 3 ? 350 : 150;
-      this.bonusBreakdown = timeBonus + efficiencyBonus;
+      const deathlessBonus = this.deathsInRun === 0 ? 400 : 0;
+      this.bonusBreakdown = timeBonus + efficiencyBonus + deathlessBonus;
       const finalScore = this.score + this.bonusBreakdown;
+
+      let stars = 1;
+      if (this.deathsInRun === 0 && this.elapsedTime <= this.parTime * 1.15) {
+        stars = 3;
+      } else if (this.deathsInRun <= 2 && this.elapsedTime <= this.parTime * 1.75) {
+        stars = 2;
+      }
 
       return {
         baseScore: this.score,
         bonusScore: this.bonusBreakdown,
         finalScore,
-        elapsedTime: this.elapsedTime
+        elapsedTime: this.elapsedTime,
+        deathsInRun: this.deathsInRun,
+        stars
       };
+    }
+
+    static formatStars(stars) {
+      const count = Math.max(0, Math.min(3, Number(stars) || 0));
+      return "★".repeat(count) + "☆".repeat(3 - count);
     }
 
     static formatTime(seconds) {
