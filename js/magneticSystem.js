@@ -144,6 +144,7 @@
       }
 
       const wasAttracting = this.isAttracting;
+      const wasLatched = this.isLatched;
 
       if (wantsAttract) {
         if (!this.activeTarget || !this.inRangeTargets.some((t) => t.surface === this.activeTarget)) {
@@ -161,6 +162,10 @@
           this.attractTimer = 0;
         }
       } else {
+        if (wasAttracting && wasLatched && dirIntent !== 0) {
+          // Tangential slingshot release impulse when letting go from latch while steering
+          player.vx = dirIntent * Math.max(Math.abs(player.vx), 295);
+        }
         this.isAttracting = false;
         this.isLatched = false;
         this.activeTarget = null;

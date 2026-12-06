@@ -104,8 +104,11 @@
           if (audio) audio.playJump();
           if (particles) particles.emitJumpDust(player.x + player.w / 2, player.y + player.h);
         } else if (magneticSystem.isAttracting) {
-          // Magnetic release jump!
+          // Magnetic release jump with directional momentum boost!
           player.vy = -PhysicsConfig.JUMP_VELOCITY * 0.92;
+          if (moveDir !== 0 && Math.abs(player.vx) < 285) {
+            player.vx = moveDir * 295;
+          }
           player.justJumpedFromMagnet = true;
           player.jumpBufferTimer = 0;
           player.triggerJumpSquash();
