@@ -489,14 +489,33 @@
       }
       ctx.stroke();
 
-      // Distant industrial pillars / silhouettes (parallax 0.25)
+      // Far parallax facility skyline silhouettes (parallax 0.12)
+      const skyShift = (this.camX * 0.12) % 320;
+      const towerHeights = [220, 310, 180, 270];
+      for (let i = -1; i < 6; i++) {
+        const bx = i * 320 - skyShift;
+        const h = towerHeights[(i + 4) % towerHeights.length];
+        const by = VIEW_H - h;
+        ctx.fillStyle = "rgba(8, 16, 36, 0.72)";
+        ctx.fillRect(bx + 24, by, 140, h);
+        ctx.fillStyle = "rgba(0, 229, 255, 0.05)";
+        ctx.fillRect(bx + 36, by + 18, 116, 3);
+        ctx.fillRect(bx + 36, by + 44, 72, 2);
+      }
+
+      // Distant industrial pillars & animated energy conduits (parallax 0.25)
       const pillarShift = (this.camX * 0.25) % 260;
-      ctx.fillStyle = "rgba(12, 24, 52, 0.55)";
+      const pulseAlpha = (0.06 + 0.05 * Math.sin(this.bgTime * 2.4)).toFixed(3);
       for (let x = -pillarShift - 260; x < VIEW_W + 260; x += 260) {
-        ctx.fillRect(x, 60, 48, VIEW_H - 60);
-        ctx.fillStyle = "rgba(0, 229, 255, 0.07)";
-        ctx.fillRect(x + 21, 90, 6, VIEW_H - 120);
         ctx.fillStyle = "rgba(12, 24, 52, 0.55)";
+        ctx.fillRect(x, 60, 48, VIEW_H - 60);
+        ctx.fillStyle = `rgba(0, 229, 255, ${pulseAlpha})`;
+        ctx.fillRect(x + 21, 90, 6, VIEW_H - 120);
+
+        // Traveling pulse packet up the conduit
+        const packetY = VIEW_H - ((this.bgTime * 90 + (x * 0.3)) % (VIEW_H - 100)) - 30;
+        ctx.fillStyle = "rgba(125, 243, 255, 0.22)";
+        ctx.fillRect(x + 20, packetY, 8, 16);
       }
 
       // Subtle drifting particles
