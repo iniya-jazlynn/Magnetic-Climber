@@ -200,7 +200,7 @@
         this.screens[state].classList.add("active");
       }
 
-      if (state === "MAIN_MENU" || state === "LEVEL_SELECT") {
+      if (state === "MAIN_MENU" || state === "LEVEL_SELECT" || state === "LEVEL_COMPLETED" || state === "GAME_COMPLETED") {
         this.refreshMeta();
       }
     }
