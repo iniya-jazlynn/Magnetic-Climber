@@ -28,6 +28,7 @@
 
       this.camX = 0;
       this.camY = 0;
+      this.camLookX = 0;
       this.shakeTimer = 0;
       this.shakeIntensity = 0;
       this.bgTime = 0;
@@ -121,6 +122,7 @@
 
       this.camX = Math.max(0, Math.min(lvl.worldWidth - VIEW_W, this.player.x - VIEW_W * 0.35));
       this.camY = Math.max(0, Math.min(lvl.worldHeight - VIEW_H, this.player.y - VIEW_H * 0.5));
+      this.camLookX = 0;
       this.shakeTimer = 0;
 
       this.ui.setLevelInfo(lvl);
@@ -145,6 +147,7 @@
 
       this.camX = Math.max(0, Math.min(this.levelData.worldWidth - VIEW_W, this.player.x - VIEW_W * 0.35));
       this.camY = Math.max(0, Math.min(this.levelData.worldHeight - VIEW_H, this.player.y - VIEW_H * 0.5));
+      this.camLookX = 0;
       this.ui.updateHUD(this.score.elapsedTime, this.score.score, this.magnetic.getStatusInfo(), this._getProgressInfo());
       this.input.clearAll();
       this.setState("PLAYING");
@@ -374,13 +377,19 @@
         return;
       }
 
-      // Smooth camera tracking with subtle velocity lookahead
-      const targetCamX =
-        this.player.x +
-        this.player.w / 2 +
-        Math.max(-110, Math.min(110, this.player.vx * 0.25)) -
-        VIEW_W * 0.44;
-      const targetCamY = this.player.y + this.player.h / 2 - VIEW_H * 0.54;
+      // Smooth camera tracking with damped velocity look-ahead & vertical deadzone
+      const desiredLookX = Math.max(-115, Math.min(115, this.player.vx * 0.28 + this.player.facing * 26));
+      this.camLookX += (desiredLookX - this.camLookX) * Math.min(1, dt * 4.5);
+
+      const targetCamX = this.player.x + this.player.w / 2 + this.camLookX - VIEW_W * 0.44;
+      const idealCamY = this.player.y + this.player.h / 2 - VIEW_H * 0.54;
+      const deadzoneY = 42;
+      let targetCamY = this.camY;
+      if (idealCamY > this.camY + deadzoneY) {
+        targetCamY = idealCamY - deadzoneY;
+      } else if (idealCamY < this.camY - deadzoneY) {
+        targetCamY = idealCamY + deadzoneY;
+      }
 
       const maxCamX = Math.max(0, this.levelData.worldWidth - VIEW_W);
       const maxCamY = Math.max(0, this.levelData.worldHeight - VIEW_H);
@@ -390,7 +399,7 @@
 
       const camSmooth = Math.min(1, dt * 7.5);
       this.camX += (clampedX - this.camX) * camSmooth;
-      this.camY += (clampedY - this.camY) * camSmooth;
+      this.camY += (clampedY - this.camY) * Math.min(1, dt * 5.8);
 
       // Sync HUD
       this.ui.updateHUD(this.score.elapsedTime, this.score.score, this.magnetic.getStatusInfo(), this._getProgressInfo());
